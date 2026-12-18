@@ -1,6 +1,5 @@
 /* Yellow Popcorn — front-end behaviour
-   TODO: wire forms to a backend (Formspree, Netlify Forms, or a custom endpoint).
-   Until then, submissions stay in the browser and show an honest preview message. */
+   Forms open the visitor's email app, addressed to the business inbox. */
 (function () {
   "use strict";
 
@@ -126,7 +125,7 @@
   /* ----- Highlight the current section in the nav ----- */
   var navLinks = nav ? Array.prototype.slice.call(nav.querySelectorAll(".nav-links a")) : [];
   var spySections = navLinks
-    .map(function (a) { return document.querySelector(a.getAttribute("href")); })
+    .map(function (a) { var h = a.getAttribute("href"); return h && h.charAt(0) === "#" ? document.querySelector(h) : null; })
     .filter(Boolean);
   function spy() {
     var line = window.scrollY + window.innerHeight * 0.35;
@@ -167,10 +166,9 @@
     reveals.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* ----- Forms (front-end only) ----- */
-  /* TODO: POST this payload to a form backend, then keep the honest success path. */
-  var previewMessage =
-    "Thanks — this form is a front-end preview and is not sending messages yet. Please email hello@yellowpopcorn.example in the meantime.";
+  /* ----- Forms: open the visitor's email app with the details filled in ----- */
+  var inbox = "yellowpopcornentertainment@gmail.com";
+  var labels = { title: "Film or show title", help: "What they would like help with", name: "Name", email: "Email", role: "What they do" };
 
   document.querySelectorAll("form.js-form").forEach(function (form) {
     form.addEventListener("submit", function (e) {
@@ -180,11 +178,24 @@
         form.reportValidity();
         return;
       }
+      var kind = form.getAttribute("data-form");
+      var lines = [];
+      var name = "";
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || !labels[el.name]) return;
+        var value = (el.value || "").trim();
+        if (el.name === "name") name = value;
+        if (value) lines.push(labels[el.name] + ": " + value);
+      });
+      var subject = kind === "community"
+        ? "Join the filmmaker list" + (name ? " — " + name : "")
+        : "Project brief" + (name ? " from " + name : "");
+      var href = "mailto:" + inbox + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
       if (status) {
-        status.textContent = previewMessage;
+        status.textContent = "Your email app should open with your details filled in. If it doesn’t, email " + inbox + ".";
         status.classList.add("is-on");
       }
-      form.reset();
+      window.location.href = href;
     });
   });
 })();
