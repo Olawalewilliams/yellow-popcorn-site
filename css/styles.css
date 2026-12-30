@@ -589,3 +589,7 @@ h3.ph { color: inherit; }
 
 /* Work: heading only until real projects are added */
 .work--empty .section-head { margin-bottom: 0; }
+
+/* Community: form only, intro below */
+.community-grid { grid-template-columns: minmax(0, 36rem); }
+.community-intro { margin: clamp(2rem, 4vw, 3rem) 0 0; max-width: 46rem; }
